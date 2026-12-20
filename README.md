@@ -15,15 +15,23 @@ dois contadores que nunca param e um mural de cartas arrastáveis.
 - Menu por carta: abrir, editar, trocar aparência, trazer pra frente, excluir (modal próprio).
 - Conteúdo do usuário sempre via `textContent` (nunca `innerHTML`).
 
-## Persistência — importante
-Hoje as cartas e preferências ficam no **localStorage do navegador**.
-Isso significa: **não sincroniza entre celulares** — carta escrita no celular do Igor
-não aparece no da Yasmin, e limpar os dados do navegador apaga as cartas.
+## Persistência — cartas sincronizadas (Supabase)
+As cartas ficam numa tabela `letters` do **Supabase** (projeto
+`fnimyzvwhmexgdkcskft`), acessada via REST com `fetch` puro, sem biblioteca.
+A chave no `script.js` é a **anon key pública**, protegida pelas policies RLS
+da tabela (leitura/escrita liberadas só nessa tabela).
 
-A camada de storage (`LetterStore` em `script.js`) já está separada com interface
-`getAll / create / update / delete / updatePosition`, pronta para trocar por um backend
-(ex.: Supabase) no futuro sem mexer no resto do código. Para sincronizar de verdade,
-o próximo passo é conectar um banco (Supabase) e implementar essa mesma interface com chamadas à API.
+- Ao abrir, o site busca as cartas na nuvem; criar/editar/excluir e arrastar
+  (posição com debounce de 600ms) salvam direto no banco.
+- **Polling a cada 15s**: carta nova do outro aparece sem recarregar a página
+  (sem mexer em carta sendo arrastada/editada nem em menu/modal aberto).
+- **Offline**: o localStorage guarda um espelho das cartas e uma fila de
+  operações pendentes (`npu-pendentes-v1`); sem internet, um aviso discreto
+  aparece embaixo do mural e tudo sincroniza quando a conexão voltar.
+- **Migração**: na primeira abertura em cada celular, as cartas que só existiam
+  no localStorage são enviadas pro banco uma única vez (flag `npu-migrado-v1`,
+  sem duplicar as que já estão lá).
+- Preferências de aparência continuam só no localStorage de cada celular.
 
 ## Personalização
 Painel (engrenagem): cor de fundo, cor de destaque, tamanho dos cartões,

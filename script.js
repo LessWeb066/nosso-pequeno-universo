@@ -1,7 +1,7 @@
 "use strict";
 /* Nosso Pequeno Universo — Igor & Yasmin
-   Camada de storage separada: hoje localStorage, amanhã pode virar Supabase
-   sem mexer no resto do código (mesma interface getAll/create/update/delete/updatePosition). */
+   Cartas sincronizadas via Supabase (REST, sem biblioteca): o que um escreve
+   aparece no celular do outro. O localStorage vira espelho/fallback offline. */
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,8 +16,105 @@ const LetterStore = (() => {
     update(id, patch) { const l = read().map(x => x.id === id ? { ...x, ...patch, updatedAt: Date.now() } : x); write(l); return l.find(x => x.id === id); },
     delete(id) { write(read().filter(x => x.id !== id)); },
     updatePosition(id, x, y, z) { return this.update(id, { x, y, z }); },
+    replaceAll(list) { write(list); },
   };
 })();
+
+/* ---------- Supabase (cartas na nuvem) ---------- */
+const Supabase = (() => {
+  const URL = "https://fnimyzvwhmexgdkcskft.supabase.co";
+  const ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuaW15enZ3aG1leGdka2Nza2Z0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MDYzMDYsImV4cCI6MjExMzM4MjMwNn0.U-k7UyntPEkHwmU0B93eryryGF6dxKVYM87VyKHv4QY"; // chave pública (anon), protegida pelas policies RLS
+  async function req(path, opts = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const res = await fetch(URL + "/rest/v1/" + path, {
+        ...opts,
+        signal: ctrl.signal,
+        headers: {
+          apikey: ANON_KEY,
+          Authorization: "Bearer " + ANON_KEY,
+          "Content-Type": "application/json",
+          ...(opts.headers || {}),
+        },
+      });
+      if (!res.ok) throw new Error("Supabase HTTP " + res.status);
+      return res.status === 204 ? null : res.json();
+    } finally { clearTimeout(timer); }
+  }
+  const rep = { Prefer: "return=representation" };
+  return {
+    list: () => req("letters?select=*&order=created_at.asc"),
+    create: row => req("letters", { method: "POST", headers: rep, body: JSON.stringify(row) }).then(r => r[0]),
+    update: (id, row) => req("letters?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: rep, body: JSON.stringify(row) }).then(r => r[0]),
+    remove: id => req("letters?id=eq." + encodeURIComponent(id), { method: "DELETE" }),
+  };
+})();
+
+const rowToLetter = r => ({
+  id: r.id, author: r.author, title: r.title || "", text: r.body || "",
+  skin: r.color || "skin-branco",
+  rotation: +r.rotation || 0, x: +r.x || 16, y: +r.y || 16, z: +r.z || 1,
+  createdAt: Date.parse(r.created_at) || Date.now(),
+  updatedAt: Date.parse(r.updated_at) || Date.now(),
+});
+const letterToRow = (l, withId = false) => ({
+  ...(withId ? { id: l.id, created_at: new Date(l.createdAt).toISOString() } : {}),
+  author: l.author, title: l.title || null, body: l.text, color: l.skin,
+  rotation: l.rotation, x: l.x, y: l.y, z: l.z,
+  updated_at: new Date().toISOString(),
+});
+
+/* fila de operações pendentes (offline): tenta de novo no polling */
+const Pending = (() => {
+  const KEY = "npu-pendentes-v1";
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const write = l => localStorage.setItem(KEY, JSON.stringify(l));
+  return {
+    all: read,
+    add(op) { const l = read(); l.push(op); write(l); },
+    clear() { write([]); },
+  };
+})();
+
+let online = true;
+function setOnline(v) {
+  online = v;
+  const el = document.getElementById("syncStatus");
+  if (el) { el.hidden = v; el.textContent = v ? "" : "sem conexão agora — a carta ficou salva neste celular e sincroniza quando a internet voltar"; }
+}
+async function runOp(op) {
+  if (op.op === "create") await Supabase.create(op.row);
+  else if (op.op === "update") await Supabase.update(op.id, op.row);
+  else if (op.op === "delete") await Supabase.remove(op.id);
+}
+async function syncOp(op) {
+  try { await runOp(op); setOnline(true); }
+  catch { Pending.add(op); setOnline(false); }
+}
+async function flushPending() {
+  const ops = Pending.all();
+  if (!ops.length) return true;
+  try {
+    for (const op of ops) await runOp(op);
+    Pending.clear(); setOnline(true); return true;
+  } catch { setOnline(false); return false; }
+}
+const syncCreate = letter => syncOp({ op: "create", row: letterToRow(letter, true) });
+const syncUpdate = letter => letter && syncOp({ op: "update", id: letter.id, row: letterToRow(letter) });
+const syncDelete = id => syncOp({ op: "delete", id });
+
+/* posição do arrastar: PATCH com debounce por carta */
+const posTimers = new Map();
+const dirtyIds = new Set();
+function syncPosition(letter) {
+  dirtyIds.add(letter.id);
+  clearTimeout(posTimers.get(letter.id));
+  posTimers.set(letter.id, setTimeout(async () => {
+    await syncOp({ op: "update", id: letter.id, row: { x: letter.x, y: letter.y, z: letter.z, updated_at: new Date().toISOString() } });
+    dirtyIds.delete(letter.id);
+  }, 600));
+}
 
 const Prefs = (() => {
   const KEY = "npu-prefs-v1";
@@ -63,6 +160,7 @@ const board = document.getElementById("board");
 const emptyState = document.getElementById("emptyState");
 const SKINS = ["skin-branco", "skin-rosado", "skin-rosa", "skin-branco"];
 let topZ = 1;
+let draggingId = null;
 
 const fmtDate = ts => new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" }).format(ts);
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
@@ -129,7 +227,7 @@ function clampAllCards() {
     if (!el) return;
     const x = clamp(l.x, 4, Math.max(4, board.clientWidth - el.offsetWidth - 4));
     const y = clamp(l.y, 12, Math.max(12, board.clientHeight - 90));
-    if (x !== l.x || y !== l.y) { LetterStore.updatePosition(l.id, x, y, l.z); el.style.left = x + "px"; el.style.top = y + "px"; }
+    if (x !== l.x || y !== l.y) { LetterStore.updatePosition(l.id, x, y, l.z); el.style.left = x + "px"; el.style.top = y + "px"; syncPosition({ ...l, x, y }); }
   });
 }
 
@@ -138,7 +236,7 @@ function makeDraggable(el, letter) {
   let startX, startY, origX, origY, dragging = false, moved = false, lastTap = 0;
   el.addEventListener("pointerdown", e => {
     if (e.target.closest(".card-menu-btn,.card-menu")) return;
-    dragging = true; moved = false;
+    dragging = true; moved = false; draggingId = letter.id;
     startX = e.clientX; startY = e.clientY;
     origX = parseFloat(el.style.left); origY = parseFloat(el.style.top);
     el.setPointerCapture(e.pointerId);
@@ -155,12 +253,13 @@ function makeDraggable(el, letter) {
   });
   const end = () => {
     if (!dragging) return;
-    dragging = false;
+    dragging = false; draggingId = null;
     el.classList.remove("dragging");
     el.style.transform = `rotate(${letter.rotation}deg)`;
     const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
     Object.assign(letter, { x, y, z: topZ });
     LetterStore.updatePosition(letter.id, x, y, topZ);
+    syncPosition(letter);
     if (!moved) { // toque duplo no celular abre a carta
       const now = Date.now();
       if (now - lastTap < 350) openLetter(LetterStore.getAll().find(l => l.id === letter.id) || letter);
@@ -187,10 +286,10 @@ function toggleMenu(el, letter) {
     ["Trocar aparência", () => {
       const l = current(letter.id);
       const next = SKINS[(SKINS.indexOf(l.skin) + 1) % SKINS.length];
-      LetterStore.update(l.id, { skin: next }); refreshBoard();
+      syncUpdate(LetterStore.update(l.id, { skin: next })); refreshBoard();
     }],
     ["Trazer pra frente", () => {
-      LetterStore.update(letter.id, { z: ++topZ }); refreshBoard();
+      syncUpdate(LetterStore.update(letter.id, { z: ++topZ })); refreshBoard();
     }],
     ["Excluir", () => askDelete(letter.id), "danger"],
   ];
@@ -232,7 +331,7 @@ function openLetter(letter) {
 let pendingDeleteId = null;
 function askDelete(id) { pendingDeleteId = id; openModal("deleteModal"); }
 document.getElementById("confirmDelete").addEventListener("click", () => {
-  if (pendingDeleteId) { LetterStore.delete(pendingDeleteId); pendingDeleteId = null; refreshBoard(); }
+  if (pendingDeleteId) { LetterStore.delete(pendingDeleteId); syncDelete(pendingDeleteId); pendingDeleteId = null; refreshBoard(); }
   closeModal(document.getElementById("deleteModal"));
 });
 
@@ -271,7 +370,7 @@ form.addEventListener("submit", e => {
   const title = titleInput.value.trim();
 
   if (editingId) {
-    LetterStore.update(editingId, { author, title, text });
+    syncUpdate(LetterStore.update(editingId, { author, title, text }));
     editingId = null; submitBtn.textContent = "Enviar";
     refreshBoard();
   } else {
@@ -285,6 +384,7 @@ form.addEventListener("submit", e => {
       rotation: spot.rotation, x: spot.x, y: spot.y, z: ++topZ,
     };
     LetterStore.create(letter);
+    syncCreate(letter);
     renderLetter(letter, true);
     board.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
   }
@@ -332,7 +432,7 @@ document.getElementById("reorganizeBtn").addEventListener("click", () => {
   const cardW = Math.min(prefs.cardSize, board.clientWidth * .82);
   LetterStore.getAll().forEach(l => {
     const s = randomSpot(cardW);
-    LetterStore.update(l.id, { x: s.x, y: s.y, rotation: s.rotation });
+    syncUpdate(LetterStore.update(l.id, { x: s.x, y: s.y, rotation: s.rotation }));
   });
   refreshBoard();
   closeModal(document.getElementById("settingsPanel"));
@@ -340,6 +440,51 @@ document.getElementById("reorganizeBtn").addEventListener("click", () => {
 });
 
 addEventListener("resize", clampAllCards);
+
+/* ---------- sincronização com a nuvem ---------- */
+const MIGRATED_KEY = "npu-migrado-v1";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function initSync() {
+  try {
+    await flushPending();
+    const remote = (await Supabase.list()).map(rowToLetter);
+    if (!localStorage.getItem(MIGRATED_KEY)) {
+      // primeira vez neste celular: sobe as cartas locais que ainda não estão na nuvem
+      const remoteIds = new Set(remote.map(l => l.id));
+      for (const l of LetterStore.getAll()) {
+        if (remoteIds.has(l.id)) continue;
+        if (!UUID_RE.test(l.id)) l.id = crypto.randomUUID();
+        remote.push(rowToLetter(await Supabase.create(letterToRow(l, true))));
+      }
+      localStorage.setItem(MIGRATED_KEY, "1");
+    }
+    LetterStore.replaceAll(remote);
+    setOnline(true);
+    refreshBoard();
+  } catch { setOnline(false); /* fica com o espelho local */ }
+}
+
+async function pollSync() {
+  if (document.hidden || draggingId || editingId) return;
+  if (board.querySelector(".card-menu") || document.querySelector(".modal:not([hidden])")) return;
+  if (!(await flushPending())) return; // offline: não sobrescreve o local
+  try {
+    const remote = (await Supabase.list()).map(rowToLetter);
+    const local = LetterStore.getAll();
+    // carta sendo arrastada ou com posição pendente: mantém a versão local dela
+    const merged = remote.map(r => (r.id === draggingId || dirtyIds.has(r.id))
+      ? (local.find(l => l.id === r.id) || r) : r);
+    if (JSON.stringify(merged) !== JSON.stringify(local)) {
+      LetterStore.replaceAll(merged);
+      refreshBoard();
+    }
+    setOnline(true);
+  } catch { setOnline(false); }
+}
+
 /* ---------- início ---------- */
 applyPrefs();
-refreshBoard();
+refreshBoard(); // mostra o espelho local na hora
+initSync();     // depois busca/migra na nuvem
+setInterval(pollSync, 15000);
