@@ -331,7 +331,7 @@ applyPrefs();
 refreshBoard();
 
 /* ---------- Stickers arrastáveis ----------
-   Imagens esperadas em assets/: natsuki.png, mark.png, beijo.png.
+   Imagens em assets/: natsuki.png, mark.png (inclusive o par da seção final).
    Se o arquivo não existir, o onerror no HTML esconde o sticker.
    Posição de cada sticker fica salva em localStorage. */
 const StickerStore = (() => {
