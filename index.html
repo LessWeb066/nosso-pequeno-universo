@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#FFF7F8">
-<title>Nosso Pequeno Universo — Igor &amp; Yasmin</title>
-<meta name="description" content="Um pequeno lugar chamado nós. Um diário digital vivo de Igor e Yasmin: nosso tempo e nossas cartas.">
+<title>Igor &amp; Yasmin</title>
+<meta name="description" content="Igor e Yasmin: contadores e cartas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
@@ -15,12 +15,10 @@
 <body>
 
 <header class="nav" id="topo">
-  <a class="nav-brand" href="#inicio">I <span aria-hidden="true">&amp;</span> Y</a>
   <nav aria-label="Navegação principal">
     <a href="#inicio">Início</a>
-    <a href="#tempo">Nosso tempo</a>
+    <a href="#tempo">Tempo</a>
     <a href="#cartas">Cartas</a>
-    <a href="#sobre">Sobre nós</a>
   </nav>
   <button id="settingsBtn" class="icon-btn" type="button" aria-label="Personalizar aparência" aria-haspopup="dialog" title="Personalizar">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
@@ -29,18 +27,11 @@
 
 <main>
   <section class="hero" id="inicio">
-    <p class="hero-eyebrow reveal">IGOR &amp; YASMIN</p>
-    <h1 class="reveal">Um pequeno lugar<br>chamado <em>nós.</em></h1>
-    <p class="hero-sub reveal">Entre tantos dias, existem alguns que merecem ser lembrados.</p>
-    <a class="scroll-hint reveal" href="#tempo" aria-label="Rolar para nosso tempo">
-      <span class="scroll-line" aria-hidden="true"></span>
-      <span>desce devagar</span>
-    </a>
+    <h1 class="reveal">Igor &amp; Yasmin</h1>
   </section>
 
   <section class="section" id="tempo" aria-labelledby="tempo-title">
-    <p class="section-eyebrow reveal">nosso tempo</p>
-    <h2 id="tempo-title" class="reveal">O tempo, contando baixinho</h2>
+    <h2 id="tempo-title" class="reveal">Tempo</h2>
     <div class="counters">
       <article class="counter-card reveal" aria-label="Contador: se conhecemos há">
         <h3>Se conhecemos há...</h3>
@@ -66,13 +57,11 @@
   </section>
 
   <section class="section" id="cartas" aria-labelledby="cartas-title">
-    <p class="section-eyebrow reveal">cartas</p>
-    <h2 id="cartas-title" class="reveal">Deixe alguma coisa escrita.</h2>
-    <p class="section-lead reveal">Escreve, guarda, e ela vira um cartãozinho de papel jogado aqui no nosso mural. Dá pra arrastar, abrir, reler quando quiser.</p>
+    <h2 id="cartas-title" class="reveal">Cartas</h2>
 
     <form id="letterForm" class="editor reveal" autocomplete="off">
       <fieldset class="author-field">
-        <legend>Quem está escrevendo?</legend>
+        <legend>Quem escreveu?</legend>
         <div class="author-toggle" role="radiogroup" aria-label="Autor da carta">
           <label><input type="radio" name="author" value="Igor" checked><span>Igor</span></label>
           <label><input type="radio" name="author" value="Yasmin"><span>Yasmin</span></label>
@@ -80,34 +69,31 @@
       </fieldset>
       <label class="field">
         <span>Título <small>(opcional)</small></span>
-        <input id="letterTitle" type="text" maxlength="80" placeholder="um nome pra essa carta...">
+        <input id="letterTitle" type="text" maxlength="80" placeholder="Título">
       </label>
       <label class="field">
-        <span>Sua carta</span>
-        <textarea id="letterText" rows="4" maxlength="2000" placeholder="escreve do seu jeito, sem pressa..." required></textarea>
+        <span>Carta</span>
+        <textarea id="letterText" rows="4" maxlength="2000" placeholder="Escreve aqui" required></textarea>
       </label>
       <div class="editor-foot">
         <span id="charCount" class="char-count" aria-live="polite">0 / 2000</span>
-        <button type="submit" class="btn-primary">Guardar carta</button>
+        <button type="submit" class="btn-primary">Enviar</button>
       </div>
       <p id="formError" class="form-error" role="alert" hidden></p>
     </form>
 
     <div id="board" class="board reveal" aria-label="Cartas espalhadas">
-      <p id="emptyState" class="empty-state">Ainda não existem cartas por aqui.<br>Talvez seja uma boa hora para escrever a primeira.</p>
+      <p id="emptyState" class="empty-state">Nenhuma carta ainda.</p>
     </div>
-    <p class="board-hint">arrasta os cartãozinhos pra organizar do seu jeito · toca duas vezes pra abrir</p>
+    <p class="board-hint">arrasta pra mover · toca 2x pra abrir</p>
   </section>
 
-  <section class="section about" id="sobre" aria-labelledby="sobre-title">
-    <p class="section-eyebrow reveal">sobre nós</p>
-    <h2 id="sobre-title" class="reveal">Só nós dois, guardando o que importa</h2>
-    <p class="reveal">Esse cantinho não é pra mostrar pra ninguém. É uma mesa nossa: o tempo passando nos contadores, as palavras guardadas nos cartões. Sem pressa, sem barulho — só o que a gente quiser deixar escrito um pro outro.</p>
+  <section class="section final" id="final" aria-label="Final">
+    <img class="sticker sticker-final" data-sticker="beijo" src="assets/beijo.png" alt="" draggable="false" onerror="this.closest('section').style.display='none'">
   </section>
 </main>
 
 <footer>
-  <p class="footer-quote">Algumas coisas não precisam de explicação.<br>Só precisam ser guardadas.</p>
   <p class="footer-names">Igor &amp; Yasmin</p>
 </footer>
 
@@ -155,6 +141,11 @@
   </div>
 </div>
 
+<!-- Stickers: aparecem quando os arquivos existirem em assets/ -->
+<img class="sticker sticker-a" data-sticker="natsuki-1" src="assets/natsuki.png" alt="" draggable="false" onerror="this.remove()">
+<img class="sticker sticker-b" data-sticker="mark-1" src="assets/mark.png" alt="" draggable="false" onerror="this.remove()">
+<img class="sticker sticker-c" data-sticker="natsuki-2" src="assets/natsuki.png" alt="" draggable="false" onerror="this.remove()">
+<img class="sticker sticker-d" data-sticker="mark-2" src="assets/mark.png" alt="" draggable="false" onerror="this.remove()">
 <script src="script.js"></script>
 </body>
 </html>

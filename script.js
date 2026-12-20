@@ -92,7 +92,7 @@ function renderLetter(letter, appearing = false) {
 
   if (letter.title) { const h = document.createElement("h4"); h.textContent = letter.title; el.appendChild(h); }
   const text = document.createElement("p"); text.className = "card-text"; text.textContent = letter.text; el.appendChild(text);
-  const sign = document.createElement("p"); sign.className = "card-sign"; sign.textContent = `Com carinho, ${letter.author}`; el.appendChild(sign);
+  const sign = document.createElement("p"); sign.className = "card-sign"; sign.textContent = letter.author; el.appendChild(sign);
   const date = document.createElement("p"); date.className = "card-date"; date.textContent = fmtDate(letter.createdAt); el.appendChild(date);
 
   const menuBtn = document.createElement("button");
@@ -220,9 +220,9 @@ document.addEventListener("keydown", e => {
 
 function openLetter(letter) {
   if (!letter) return;
-  document.getElementById("modalTitle").textContent = letter.title || "Uma carta pra você";
+  document.getElementById("modalTitle").textContent = letter.title || "Carta";
   document.getElementById("modalText").textContent = letter.text;
-  document.getElementById("modalSign").textContent = `Com carinho, ${letter.author}`;
+  document.getElementById("modalSign").textContent = letter.author;
   document.getElementById("modalDate").textContent = fmtDate(letter.createdAt);
   const card = document.getElementById("modalCard");
   card.className = "modal-card " + letter.skin;
@@ -263,7 +263,7 @@ form.addEventListener("submit", e => {
   e.preventDefault();
   const text = textInput.value.trim();
   if (!text) {
-    formError.textContent = "Escreve alguma coisinha primeiro, nem que seja uma linha.";
+    formError.textContent = "Escreve algo primeiro.";
     formError.hidden = false; textInput.focus(); return;
   }
   formError.hidden = true;
@@ -272,7 +272,7 @@ form.addEventListener("submit", e => {
 
   if (editingId) {
     LetterStore.update(editingId, { author, title, text });
-    editingId = null; submitBtn.textContent = "Guardar carta";
+    editingId = null; submitBtn.textContent = "Enviar";
     refreshBoard();
   } else {
     const cardW = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--card-w")) || 200;
@@ -329,3 +329,56 @@ addEventListener("resize", clampAllCards);
 /* ---------- início ---------- */
 applyPrefs();
 refreshBoard();
+
+/* ---------- Stickers arrastáveis ----------
+   Imagens esperadas em assets/: natsuki.png, mark.png, beijo.png.
+   Se o arquivo não existir, o onerror no HTML esconde o sticker.
+   Posição de cada sticker fica salva em localStorage. */
+const StickerStore = (() => {
+  const KEY = "npu-stickers-v1";
+  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  return {
+    get: id => read()[id],
+    set(id, pos) { const all = read(); all[id] = pos; localStorage.setItem(KEY, JSON.stringify(all)); },
+  };
+})();
+
+let stickerTopZ = 30;
+document.querySelectorAll(".sticker").forEach(el => {
+  const saved = StickerStore.get(el.dataset.sticker);
+  if (saved) {
+    el.style.left = saved.x + "px"; el.style.top = saved.y + "px";
+    el.style.right = "auto"; el.style.transform = "none";
+    if (saved.z) { el.style.zIndex = saved.z; stickerTopZ = Math.max(stickerTopZ, saved.z); }
+  }
+  let startX, startY, origX, origY, dragging = false;
+  el.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    dragging = true;
+    startX = e.clientX; startY = e.clientY;
+    origX = el.offsetLeft; origY = el.offsetTop;
+    el.setPointerCapture(e.pointerId);
+    el.style.right = "auto"; el.style.transform = "none";
+    el.style.left = origX + "px"; el.style.top = origY + "px";
+    el.style.zIndex = ++stickerTopZ;
+    el.classList.add("dragging");
+  });
+  el.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const parent = el.offsetParent || document.body;
+    const maxX = Math.max(0, parent.clientWidth - el.offsetWidth);
+    const maxY = Math.max(0, parent.clientHeight - el.offsetHeight);
+    el.style.left = clamp(origX + e.clientX - startX, 0, maxX) + "px";
+    el.style.top = clamp(origY + e.clientY - startY, 0, maxY) + "px";
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove("dragging");
+    StickerStore.set(el.dataset.sticker, {
+      x: parseFloat(el.style.left), y: parseFloat(el.style.top), z: stickerTopZ,
+    });
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+});
