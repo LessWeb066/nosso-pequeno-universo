@@ -21,7 +21,7 @@ const LetterStore = (() => {
 
 const Prefs = (() => {
   const KEY = "npu-prefs-v1";
-  const defaults = { bg: "#f5f0e9", accent: "#c99a9c", cardSize: 240, particles: true };
+  const defaults = { bg: "#fff7f8", accent: "#d97b9c", cardSize: 200 };
   return {
     defaults,
     load() { try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY)) || {}) }; } catch { return { ...defaults }; } },
@@ -58,46 +58,10 @@ const io = new IntersectionObserver(entries => {
 }, { threshold: 0.12 });
 document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 
-/* ---------- Partículas discretas ---------- */
-const canvas = document.getElementById("particles");
-const ctx = canvas.getContext("2d");
-let particles = [], particlesOn = true, rafId = null;
-function resizeCanvas() { canvas.width = innerWidth; canvas.height = innerHeight; }
-function seedParticles() {
-  const n = Math.min(46, Math.floor(innerWidth / 28));
-  particles = Array.from({ length: n }, () => ({
-    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-    r: 1 + Math.random() * 2.2, vy: -(.12 + Math.random() * .3),
-    vx: (Math.random() - .5) * .18, a: .14 + Math.random() * .3,
-    rose: Math.random() > .45,
-  }));
-}
-function drawParticles() {
-  if (!particlesOn) return;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (const p of particles) {
-    p.y += p.vy; p.x += p.vx + Math.sin(p.y / 60) * .12;
-    if (p.y < -6) { p.y = canvas.height + 6; p.x = Math.random() * canvas.width; }
-    if (p.x < -6) p.x = canvas.width + 6; if (p.x > canvas.width + 6) p.x = -6;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    ctx.fillStyle = p.rose ? `rgba(201,154,156,${p.a})` : `rgba(185,162,124,${p.a})`;
-    ctx.fill();
-  }
-  rafId = requestAnimationFrame(drawParticles);
-}
-function setParticles(on) {
-  particlesOn = on && !reducedMotion;
-  canvas.style.display = particlesOn ? "" : "none";
-  if (particlesOn && !rafId) drawParticles();
-  if (!particlesOn && rafId) { cancelAnimationFrame(rafId); rafId = null; }
-}
-resizeCanvas(); seedParticles();
-addEventListener("resize", () => { resizeCanvas(); seedParticles(); clampAllCards(); });
-
-/* ---------- Cartas / mural ---------- */
+/* ---------- Cartas espalhadas ---------- */
 const board = document.getElementById("board");
 const emptyState = document.getElementById("emptyState");
-const SKINS = ["skin-creme", "skin-branco", "skin-rosado", "skin-bege"];
+const SKINS = ["skin-branco", "skin-rosado", "skin-rosa", "skin-branco"];
 let topZ = 1;
 
 const fmtDate = ts => new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", year: "numeric" }).format(ts);
@@ -311,7 +275,7 @@ form.addEventListener("submit", e => {
     editingId = null; submitBtn.textContent = "Guardar carta";
     refreshBoard();
   } else {
-    const cardW = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--card-w")) || 240;
+    const cardW = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--card-w")) || 200;
     const spot = randomSpot(Math.min(cardW, board.clientWidth * .82));
     const letter = {
       id: (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now() + Math.random().toString(16).slice(2)),
@@ -331,18 +295,17 @@ form.addEventListener("submit", e => {
 
 /* ---------- Personalização ---------- */
 let prefs = Prefs.load();
+if (["#f5f0e9","#c99a9c"].includes((prefs.bg||"").toLowerCase()) || prefs.cardSize > 260) prefs = { ...Prefs.defaults };
 const prefBg = document.getElementById("prefBg");
 const prefAccent = document.getElementById("prefAccent");
 const prefCardSize = document.getElementById("prefCardSize");
-const prefParticles = document.getElementById("prefParticles");
 
 function applyPrefs() {
   document.documentElement.style.setProperty("--bg", prefs.bg);
   document.documentElement.style.setProperty("--rose", prefs.accent);
   document.documentElement.style.setProperty("--card-w", prefs.cardSize + "px");
   prefBg.value = prefs.bg; prefAccent.value = prefs.accent;
-  prefCardSize.value = prefs.cardSize; prefParticles.checked = prefs.particles;
-  setParticles(prefs.particles);
+  prefCardSize.value = prefs.cardSize;
 }
 function savePrefs() { Prefs.save(prefs); applyPrefs(); }
 
@@ -350,7 +313,6 @@ document.getElementById("settingsBtn").addEventListener("click", () => openModal
 prefBg.addEventListener("input", () => { prefs.bg = prefBg.value; savePrefs(); });
 prefAccent.addEventListener("input", () => { prefs.accent = prefAccent.value; savePrefs(); });
 prefCardSize.addEventListener("input", () => { prefs.cardSize = +prefCardSize.value; savePrefs(); });
-prefParticles.addEventListener("change", () => { prefs.particles = prefParticles.checked; savePrefs(); });
 document.getElementById("resetPrefsBtn").addEventListener("click", () => { prefs = { ...Prefs.defaults }; savePrefs(); });
 document.getElementById("reorganizeBtn").addEventListener("click", () => {
   const cardW = Math.min(prefs.cardSize, board.clientWidth * .82);
@@ -363,6 +325,7 @@ document.getElementById("reorganizeBtn").addEventListener("click", () => {
   board.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
 });
 
+addEventListener("resize", clampAllCards);
 /* ---------- início ---------- */
 applyPrefs();
 refreshBoard();

@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#FFF7F8">
 <title>Nosso Pequeno Universo — Igor &amp; Yasmin</title>
 <meta name="description" content="Um pequeno lugar chamado nós. Um diário digital vivo de Igor e Yasmin: nosso tempo e nossas cartas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,7 +13,6 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<canvas id="particles" aria-hidden="true"></canvas>
 
 <header class="nav" id="topo">
   <a class="nav-brand" href="#inicio">I <span aria-hidden="true">&amp;</span> Y</a>
@@ -83,7 +84,7 @@
       </label>
       <label class="field">
         <span>Sua carta</span>
-        <textarea id="letterText" rows="6" maxlength="2000" placeholder="escreve do seu jeito, sem pressa..." required></textarea>
+        <textarea id="letterText" rows="4" maxlength="2000" placeholder="escreve do seu jeito, sem pressa..." required></textarea>
       </label>
       <div class="editor-foot">
         <span id="charCount" class="char-count" aria-live="polite">0 / 2000</span>
@@ -92,7 +93,7 @@
       <p id="formError" class="form-error" role="alert" hidden></p>
     </form>
 
-    <div id="board" class="board reveal" aria-label="Mural de cartas">
+    <div id="board" class="board reveal" aria-label="Cartas espalhadas">
       <p id="emptyState" class="empty-state">Ainda não existem cartas por aqui.<br>Talvez seja uma boa hora para escrever a primeira.</p>
     </div>
     <p class="board-hint">arrasta os cartãozinhos pra organizar do seu jeito · toca duas vezes pra abrir</p>
@@ -141,14 +142,13 @@
   <div class="modal-card modal-small settings">
     <button class="modal-close" type="button" data-close aria-label="Fechar personalização">×</button>
     <h3 id="settingsTitle">Personalizar</h3>
-    <label class="field"><span>Cor de fundo</span><input type="color" id="prefBg" value="#f5f0e9"></label>
-    <label class="field"><span>Cor de destaque</span><input type="color" id="prefAccent" value="#c99a9c"></label>
+    <label class="field"><span>Cor de fundo</span><input type="color" id="prefBg" value="#fff7f8"></label>
+    <label class="field"><span>Cor de destaque</span><input type="color" id="prefAccent" value="#d97b9c"></label>
     <label class="field"><span>Tamanho dos cartões</span>
-      <input type="range" id="prefCardSize" min="180" max="320" step="10" value="240">
+      <input type="range" id="prefCardSize" min="150" max="260" step="10" value="200">
     </label>
-    <label class="check-field"><input type="checkbox" id="prefParticles" checked><span>Partículas no fundo</span></label>
     <div class="modal-actions column">
-      <button type="button" class="btn-ghost" id="reorganizeBtn">Reorganizar mural</button>
+      <button type="button" class="btn-ghost" id="reorganizeBtn">Espalhar de novo</button>
       <button type="button" class="btn-ghost" id="resetPrefsBtn">Restaurar aparência</button>
     </div>
     <p class="settings-note">Restaurar a aparência não apaga nenhuma carta.</p>
