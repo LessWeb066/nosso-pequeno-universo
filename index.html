@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nosso Pequeno Universo — Igor &amp; Yasmin</title>
+<meta name="description" content="Um pequeno lugar chamado nós. Um diário digital vivo de Igor e Yasmin: nosso tempo e nossas cartas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="particles" aria-hidden="true"></canvas>
+
+<header class="nav" id="topo">
+  <a class="nav-brand" href="#inicio">I <span aria-hidden="true">&amp;</span> Y</a>
+  <nav aria-label="Navegação principal">
+    <a href="#inicio">Início</a>
+    <a href="#tempo">Nosso tempo</a>
+    <a href="#cartas">Cartas</a>
+    <a href="#sobre">Sobre nós</a>
+  </nav>
+  <button id="settingsBtn" class="icon-btn" type="button" aria-label="Personalizar aparência" aria-haspopup="dialog" title="Personalizar">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+  </button>
+</header>
+
+<main>
+  <section class="hero" id="inicio">
+    <p class="hero-eyebrow reveal">IGOR &amp; YASMIN</p>
+    <h1 class="reveal">Um pequeno lugar<br>chamado <em>nós.</em></h1>
+    <p class="hero-sub reveal">Entre tantos dias, existem alguns que merecem ser lembrados.</p>
+    <a class="scroll-hint reveal" href="#tempo" aria-label="Rolar para nosso tempo">
+      <span class="scroll-line" aria-hidden="true"></span>
+      <span>desce devagar</span>
+    </a>
+  </section>
+
+  <section class="section" id="tempo" aria-labelledby="tempo-title">
+    <p class="section-eyebrow reveal">nosso tempo</p>
+    <h2 id="tempo-title" class="reveal">O tempo, contando baixinho</h2>
+    <div class="counters">
+      <article class="counter-card reveal" aria-label="Contador: se conhecemos há">
+        <h3>Se conhecemos há...</h3>
+        <p class="counter-date">desde a meia-noite de 13 de julho de 2026</p>
+        <div class="counter-grid" data-counter="2026-07-13T00:00:00-03:00">
+          <div class="unit"><span class="num" data-unit="days">–</span><span class="label">dias</span></div>
+          <div class="unit"><span class="num" data-unit="hours">–</span><span class="label">horas</span></div>
+          <div class="unit"><span class="num" data-unit="minutes">–</span><span class="label">minutos</span></div>
+          <div class="unit"><span class="num" data-unit="seconds">–</span><span class="label">segundos</span></div>
+        </div>
+      </article>
+      <article class="counter-card reveal" aria-label="Contador: desde aquele 15 de setembro">
+        <h3>Desde aquele 15 de setembro...</h3>
+        <p class="counter-date">desde a meia-noite de 15 de setembro de 2026</p>
+        <div class="counter-grid" data-counter="2026-09-15T00:00:00-03:00">
+          <div class="unit"><span class="num" data-unit="days">–</span><span class="label">dias</span></div>
+          <div class="unit"><span class="num" data-unit="hours">–</span><span class="label">horas</span></div>
+          <div class="unit"><span class="num" data-unit="minutes">–</span><span class="label">minutos</span></div>
+          <div class="unit"><span class="num" data-unit="seconds">–</span><span class="label">segundos</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="cartas" aria-labelledby="cartas-title">
+    <p class="section-eyebrow reveal">cartas</p>
+    <h2 id="cartas-title" class="reveal">Deixe alguma coisa escrita.</h2>
+    <p class="section-lead reveal">Escreve, guarda, e ela vira um cartãozinho de papel jogado aqui no nosso mural. Dá pra arrastar, abrir, reler quando quiser.</p>
+
+    <form id="letterForm" class="editor reveal" autocomplete="off">
+      <fieldset class="author-field">
+        <legend>Quem está escrevendo?</legend>
+        <div class="author-toggle" role="radiogroup" aria-label="Autor da carta">
+          <label><input type="radio" name="author" value="Igor" checked><span>Igor</span></label>
+          <label><input type="radio" name="author" value="Yasmin"><span>Yasmin</span></label>
+        </div>
+      </fieldset>
+      <label class="field">
+        <span>Título <small>(opcional)</small></span>
+        <input id="letterTitle" type="text" maxlength="80" placeholder="um nome pra essa carta...">
+      </label>
+      <label class="field">
+        <span>Sua carta</span>
+        <textarea id="letterText" rows="6" maxlength="2000" placeholder="escreve do seu jeito, sem pressa..." required></textarea>
+      </label>
+      <div class="editor-foot">
+        <span id="charCount" class="char-count" aria-live="polite">0 / 2000</span>
+        <button type="submit" class="btn-primary">Guardar carta</button>
+      </div>
+      <p id="formError" class="form-error" role="alert" hidden></p>
+    </form>
+
+    <div id="board" class="board reveal" aria-label="Mural de cartas">
+      <p id="emptyState" class="empty-state">Ainda não existem cartas por aqui.<br>Talvez seja uma boa hora para escrever a primeira.</p>
+    </div>
+    <p class="board-hint">arrasta os cartãozinhos pra organizar do seu jeito · toca duas vezes pra abrir</p>
+  </section>
+
+  <section class="section about" id="sobre" aria-labelledby="sobre-title">
+    <p class="section-eyebrow reveal">sobre nós</p>
+    <h2 id="sobre-title" class="reveal">Só nós dois, guardando o que importa</h2>
+    <p class="reveal">Esse cantinho não é pra mostrar pra ninguém. É uma mesa nossa: o tempo passando nos contadores, as palavras guardadas nos cartões. Sem pressa, sem barulho — só o que a gente quiser deixar escrito um pro outro.</p>
+  </section>
+</main>
+
+<footer>
+  <p class="footer-quote">Algumas coisas não precisam de explicação.<br>Só precisam ser guardadas.</p>
+  <p class="footer-names">Igor &amp; Yasmin</p>
+</footer>
+
+<!-- Modal: carta ampliada -->
+<div id="letterModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <article class="modal-card" id="modalCard">
+    <button class="modal-close" type="button" data-close aria-label="Fechar carta">×</button>
+    <h3 id="modalTitle"></h3>
+    <p id="modalText"></p>
+    <p class="modal-sign" id="modalSign"></p>
+    <p class="modal-date" id="modalDate"></p>
+  </article>
+</div>
+
+<!-- Modal: excluir -->
+<div id="deleteModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-small">
+    <h3 id="deleteTitle">Excluir essa carta?</h3>
+    <p>Depois de excluir, não tem como voltar atrás.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" data-close>Manter</button>
+      <button type="button" class="btn-danger" id="confirmDelete">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Painel de personalização -->
+<div id="settingsPanel" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card modal-small settings">
+    <button class="modal-close" type="button" data-close aria-label="Fechar personalização">×</button>
+    <h3 id="settingsTitle">Personalizar</h3>
+    <label class="field"><span>Cor de fundo</span><input type="color" id="prefBg" value="#f5f0e9"></label>
+    <label class="field"><span>Cor de destaque</span><input type="color" id="prefAccent" value="#c99a9c"></label>
+    <label class="field"><span>Tamanho dos cartões</span>
+      <input type="range" id="prefCardSize" min="180" max="320" step="10" value="240">
+    </label>
+    <label class="check-field"><input type="checkbox" id="prefParticles" checked><span>Partículas no fundo</span></label>
+    <div class="modal-actions column">
+      <button type="button" class="btn-ghost" id="reorganizeBtn">Reorganizar mural</button>
+      <button type="button" class="btn-ghost" id="resetPrefsBtn">Restaurar aparência</button>
+    </div>
+    <p class="settings-note">Restaurar a aparência não apaga nenhuma carta.</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
