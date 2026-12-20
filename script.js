@@ -295,7 +295,21 @@ form.addEventListener("submit", e => {
 
 /* ---------- Personalização ---------- */
 let prefs = Prefs.load();
-if (["#f5f0e9","#c99a9c"].includes((prefs.bg||"").toLowerCase()) || prefs.cardSize > 260) prefs = { ...Prefs.defaults };
+/* Fundo sempre claro rosê: ignora/migra qualquer pref salva escura
+   (ex.: marrom/vinho de versão antiga ou dark forçado) e limita a
+   personalização a cores claras, clareando o que for escuro demais. */
+function lightBg(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return Prefs.defaults.bg;
+  let [r, g, b] = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16));
+  const lum = () => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum() < 0.55 || ["f5f0e9", "c99a9c"].includes(m[1].toLowerCase())) return Prefs.defaults.bg; // escuro/antigo salvo: volta pro rosê
+  while (lum() < 0.86) { r += (255 - r) * .35; g += (255 - g) * .35; b += (255 - b) * .35; }
+  return "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+}
+prefs.bg = lightBg(prefs.bg);
+if (prefs.cardSize > 260) prefs.cardSize = Prefs.defaults.cardSize;
+Prefs.save(prefs);
 const prefBg = document.getElementById("prefBg");
 const prefAccent = document.getElementById("prefAccent");
 const prefCardSize = document.getElementById("prefCardSize");
@@ -310,7 +324,7 @@ function applyPrefs() {
 function savePrefs() { Prefs.save(prefs); applyPrefs(); }
 
 document.getElementById("settingsBtn").addEventListener("click", () => openModal("settingsPanel"));
-prefBg.addEventListener("input", () => { prefs.bg = prefBg.value; savePrefs(); });
+prefBg.addEventListener("input", () => { prefs.bg = lightBg(prefBg.value); savePrefs(); });
 prefAccent.addEventListener("input", () => { prefs.accent = prefAccent.value; savePrefs(); });
 prefCardSize.addEventListener("input", () => { prefs.cardSize = +prefCardSize.value; savePrefs(); });
 document.getElementById("resetPrefsBtn").addEventListener("click", () => { prefs = { ...Prefs.defaults }; savePrefs(); });
