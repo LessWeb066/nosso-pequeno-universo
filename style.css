@@ -142,32 +142,46 @@ footer{text-align:center;padding:1.2rem 1rem 1.6rem}
   .reveal{opacity:1;transform:none}
 }
 
-/* stickers arrastáveis (assets/natsuki.png, assets/mark.png) */
-.sticker{position:absolute;width:84px;height:auto;z-index:30;cursor:grab;touch-action:none;
-  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
-  filter:drop-shadow(0 4px 8px rgba(58,50,54,.18))}
-.sticker:active{cursor:grabbing}
-.sticker.dragging{filter:drop-shadow(0 10px 16px rgba(58,50,54,.28))}
-.sticker-a{top:86px;left:4%}
-.sticker-b{top:120px;right:4%}
-.sticker-c{top:640px;left:3%}
-.sticker-d{top:980px;right:3%}
-.final{position:relative;min-height:290px}
-/* final: os dois juntinhos, encostados, pés alinhados */
-.sticker-final-natsuki{width:150px;left:calc(50% - 152px);top:118px;z-index:31}
-.sticker-final-mark{width:128px;left:calc(50% - 14px);top:72px;z-index:30}
-@media(max-width:380px){
-  .sticker-final-natsuki{width:132px;left:calc(50% - 134px);top:132px}
-  .sticker-final-mark{width:112px;left:calc(50% - 12px);top:92px}
+/* stickers fixos, integrados ao layout: atrás/ao lado, nunca sobre o conteúdo */
+.sticker{position:absolute;height:auto;z-index:0;pointer-events:none;user-select:none;
+  -webkit-user-select:none;-webkit-user-drag:none;
+  filter:drop-shadow(0 3px 6px rgba(58,50,54,.16))}
+/* hero: Mark voando no canto, Natsuki em pé do outro lado do título */
+.hero{position:relative;min-height:118px;display:flex;align-items:flex-end;justify-content:center}
+.hero h1{position:relative;z-index:1;padding:0 74px}
+.st-voando{width:88px;top:2px;right:2%;transform:rotate(6deg)}
+.st-hero-natsuki{width:58px;left:4%;bottom:0}
+/* contadores: espiando/encostada atrás da borda de cima do card */
+.counters{gap:2.6rem}
+.counter-wrap{position:relative}
+.counter-card{position:relative;z-index:1}
+.st-encostada{width:76px;right:14px;bottom:calc(100% - 34px);transform:rotate(4deg)}
+.st-espiando{width:88px;left:12px;bottom:calc(100% - 30px);transform:rotate(-5deg)}
+/* cartas: Natsuki sentada na borda de cima do formulário */
+.editor-wrap{position:relative;margin-top:2.4rem}
+.editor{position:relative;z-index:1}
+.st-sentada-editor{width:74px;right:20px;bottom:calc(100% - 16px)}
+@media(min-width:700px){
+  .counters{gap:.7rem;margin-top:2.2rem}
+  .st-voando{width:100px;right:12%}
+  .st-hero-natsuki{left:14%}
 }
-/* coraçõezinhos CSS entre os dois */
-.heart{position:absolute;z-index:32;pointer-events:none;background:#e56b9a;
+/* final: os dois sentados juntinhos no chão, coração em cima */
+.final{padding-top:2.2rem;padding-bottom:.4rem}
+.final-pair{position:relative;display:flex;align-items:flex-end;justify-content:center;
+  width:fit-content;margin:0 auto;padding-top:34px}
+.final-pair .sticker{position:relative}
+.final-natsuki{width:104px;z-index:2}
+.final-mark{width:72px;margin-left:-16px;z-index:1}
+.final-ground{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);
+  width:190px;height:14px;border-radius:50%;background:rgba(217,123,156,.20);z-index:0}
+.heart{position:absolute;z-index:3;pointer-events:none;background:#e56b9a;
   transform:rotate(45deg);animation:heart-float 2.4s ease-in-out infinite}
 .heart::before,.heart::after{content:"";position:absolute;border-radius:50%;background:inherit}
 .heart::before{left:-50%;top:0;width:100%;height:100%}
 .heart::after{left:0;top:-50%;width:100%;height:100%}
-.heart-1{width:16px;height:16px;left:calc(50% - 10px);top:94px}
-.heart-2{width:11px;height:11px;left:calc(50% + 22px);top:72px;background:#f096b8;animation-delay:.5s}
-.heart-3{width:9px;height:9px;left:calc(50% - 34px);top:70px;background:#f4b8cf;animation-delay:1s}
+.heart-1{width:15px;height:15px;left:calc(50% - 8px);top:12px}
+.heart-2{width:10px;height:10px;left:calc(50% + 20px);top:2px;background:#f096b8;animation-delay:.5s}
+.heart-3{width:8px;height:8px;left:calc(50% - 30px);top:0;background:#f4b8cf;animation-delay:1s}
 @keyframes heart-float{0%,100%{transform:rotate(45deg) translate(0,0)}
   50%{transform:rotate(45deg) translate(-3px,-3px)}}

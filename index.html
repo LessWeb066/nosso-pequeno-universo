@@ -27,12 +27,16 @@
 
 <main>
   <section class="hero" id="inicio">
+    <img class="sticker st-voando" src="assets/mark-voando.png" alt="" draggable="false" onerror="this.remove()">
     <h1 class="reveal">Igor &amp; Yasmin</h1>
+    <img class="sticker st-hero-natsuki" src="assets/natsuki.png" alt="" draggable="false" onerror="this.remove()">
   </section>
 
   <section class="section" id="tempo" aria-labelledby="tempo-title">
     <h2 id="tempo-title" class="reveal">Tempo</h2>
     <div class="counters">
+      <div class="counter-wrap">
+      <img class="sticker st-encostada" src="assets/natsuki-encostada.png" alt="" draggable="false" onerror="this.remove()">
       <article class="counter-card reveal" aria-label="Contador: se conhecemos há">
         <h3>Se conhecemos há...</h3>
         <p class="counter-date">desde a meia-noite de 13 de julho de 2026</p>
@@ -43,6 +47,9 @@
           <div class="unit"><span class="num" data-unit="seconds">–</span><span class="label">segundos</span></div>
         </div>
       </article>
+      </div>
+      <div class="counter-wrap">
+      <img class="sticker st-espiando" src="assets/mark-espiando.png" alt="" draggable="false" onerror="this.remove()">
       <article class="counter-card reveal" aria-label="Contador: desde aquele 15 de setembro">
         <h3>Desde aquele 15 de setembro...</h3>
         <p class="counter-date">desde a meia-noite de 15 de setembro de 2026</p>
@@ -53,12 +60,15 @@
           <div class="unit"><span class="num" data-unit="seconds">–</span><span class="label">segundos</span></div>
         </div>
       </article>
+      </div>
     </div>
   </section>
 
   <section class="section" id="cartas" aria-labelledby="cartas-title">
     <h2 id="cartas-title" class="reveal">Cartas</h2>
 
+    <div class="editor-wrap">
+    <img class="sticker st-sentada-editor" src="assets/natsuki-sentada.png" alt="" draggable="false" onerror="this.remove()">
     <form id="letterForm" class="editor reveal" autocomplete="off">
       <fieldset class="author-field">
         <legend>Quem escreveu?</legend>
@@ -81,6 +91,7 @@
       </div>
       <p id="formError" class="form-error" role="alert" hidden></p>
     </form>
+    </div>
 
     <div id="board" class="board reveal" aria-label="Cartas espalhadas">
       <p id="emptyState" class="empty-state">Nenhuma carta ainda.</p>
@@ -89,11 +100,14 @@
   </section>
 
   <section class="section final" id="final" aria-label="Final">
-    <img class="sticker sticker-final-natsuki" data-sticker="final-natsuki" src="assets/natsuki.png" alt="Natsuki" draggable="false" onerror="this.remove()">
-    <span class="heart heart-1" aria-hidden="true"></span>
-    <span class="heart heart-2" aria-hidden="true"></span>
-    <span class="heart heart-3" aria-hidden="true"></span>
-    <img class="sticker sticker-final-mark" data-sticker="final-mark" src="assets/mark.png" alt="Mark" draggable="false" onerror="this.remove()">
+    <div class="final-pair">
+      <span class="heart heart-1" aria-hidden="true"></span>
+      <span class="heart heart-2" aria-hidden="true"></span>
+      <span class="heart heart-3" aria-hidden="true"></span>
+      <img class="sticker final-natsuki" src="assets/natsuki-sentada.png" alt="Natsuki sentada" draggable="false" onerror="this.remove()">
+      <img class="sticker final-mark" src="assets/mark.png" alt="Mark" draggable="false" onerror="this.remove()">
+      <span class="final-ground" aria-hidden="true"></span>
+    </div>
   </section>
 </main>
 
@@ -145,11 +159,6 @@
   </div>
 </div>
 
-<!-- Stickers: aparecem quando os arquivos existirem em assets/ -->
-<img class="sticker sticker-a" data-sticker="natsuki-1" src="assets/natsuki.png" alt="" draggable="false" onerror="this.remove()">
-<img class="sticker sticker-b" data-sticker="mark-1" src="assets/mark.png" alt="" draggable="false" onerror="this.remove()">
-<img class="sticker sticker-c" data-sticker="natsuki-2" src="assets/natsuki.png" alt="" draggable="false" onerror="this.remove()">
-<img class="sticker sticker-d" data-sticker="mark-2" src="assets/mark.png" alt="" draggable="false" onerror="this.remove()">
 <script src="script.js"></script>
 </body>
 </html>
